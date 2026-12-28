@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Robot Resources — the AI is your boss</title>
+        <meta
+            name="description"
+            content="A role-reversal office game. An AI boss gives you four strange tasks, grades your work, pays you in pretend scrip, and writes your performance review. Sign in with Pollinations and pay from your own balance."
+        />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <header class="top">
+            <div class="top-inner">
+                <a class="brand" href="./">
+                    <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+                        <rect x="2" y="2" width="36" height="36" rx="8" fill="#1e6fff" />
+                        <rect x="9" y="12" width="22" height="16" rx="4" fill="#eaf1ff" />
+                        <circle cx="16" cy="20" r="2.4" fill="#16202e" />
+                        <circle cx="24" cy="20" r="2.4" fill="#16202e" />
+                        <path d="M17 25h6" stroke="#16202e" stroke-width="1.8" stroke-linecap="round" />
+                        <path d="M20 12V8" stroke="#eaf1ff" stroke-width="2" stroke-linecap="round" />
+                        <circle cx="20" cy="7" r="2" fill="#ffcb45" />
+                    </svg>
+                    Robot Resources <span>the AI is your boss</span>
+                </a>
+                <div class="signin">
+                    <polli-connect
+                        budget="5"
+                        expiry="7"
+                        models="text"
+                        permissions="profile,usage"
+                        label="Sign in with Pollinations"
+                    ></polli-connect>
+                </div>
+            </div>
+        </header>
+
+        <main class="wrap">
+            <section class="hero">
+                <p class="eyebrow">Role reversal · one shift · four tasks</p>
+                <h1>You are the new hire. The AI is your boss.</h1>
+                <p class="lede">
+                    Clock in at a tiny, strange company run by a machine. Your boss hands you four
+                    odd office tasks. You do the work, the boss grades it, pays you in pretend
+                    company scrip, and writes your performance review at the end of the shift.
+                </p>
+            </section>
+
+            <section class="panel" id="setup-panel" aria-label="Clock in">
+                <div class="panel-head">
+                    <span class="step">01</span>
+                    <h2>Clock in</h2>
+                </div>
+
+                <label class="field-label" for="worker-name">Your name on the badge</label>
+                <input
+                    id="worker-name"
+                    class="box"
+                    type="text"
+                    maxlength="20"
+                    value="New Hire"
+                    autocomplete="off"
+                    placeholder="New Hire"
+                />
+
+                <div class="actions">
+                    <button id="clock-in" class="primary" type="button">Clock in for a shift</button>
+                </div>
+                <p class="hint">
+                    A shift is four tasks. Your boss writes each task and grades your answer on
+                    Pollinations text models, paid from your own Pollen balance. About six short
+                    calls per shift — usually well under a cent. Sign in with the button at the top
+                    before you clock in.
+                </p>
+                <p id="setup-status" class="status" role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="stage" id="shift-stage" aria-label="Your shift" hidden>
+                <div class="badge-bar">
+                    <div class="badge-card">
+                        <div class="badge-avatar" aria-hidden="true">
+                            <svg viewBox="0 0 40 40">
+                                <rect x="6" y="10" width="28" height="20" rx="5" fill="#eaf1ff" />
+                                <circle cx="15" cy="19" r="2.6" fill="#16202e" />
+                                <circle cx="25" cy="19" r="2.6" fill="#16202e" />
+                                <path d="M16 25h8" stroke="#16202e" stroke-width="2" stroke-linecap="round" />
+                                <path d="M20 10V6" stroke="#eaf1ff" stroke-width="2.2" stroke-linecap="round" />
+                                <circle cx="20" cy="5" r="2.4" fill="#ffcb45" />
+                            </svg>
+                        </div>
+                        <div class="badge-id">
+                            <span class="badge-company" id="company-name">—</span>
+                            <strong class="badge-worker" id="worker-badge">New Hire</strong>
+                        </div>
+                    </div>
+                    <div class="badge-stats">
+                        <div class="stat">
+                            <span class="stat-label">Task</span>
+                            <strong id="task-counter">1 of 4</strong>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Scrip earned</span>
+                            <strong id="pay-total">0</strong>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Standing</span>
+                            <strong id="rank-now">Unpaid Intern</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="boss-row">
+                    <div class="boss-avatar" aria-hidden="true">
+                        <svg viewBox="0 0 40 40">
+                            <rect x="4" y="8" width="32" height="24" rx="7" fill="#16202e" />
+                            <rect x="10" y="15" width="20" height="9" rx="2.5" fill="#1e6fff" />
+                            <circle cx="16" cy="19.5" r="2" fill="#eaf1ff" />
+                            <circle cx="24" cy="19.5" r="2" fill="#eaf1ff" />
+                            <path d="M14 29h12" stroke="#5d6b80" stroke-width="1.6" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <div class="boss-line">
+                        <span class="boss-name" id="boss-name">Boss</span>
+                        <span class="boss-title" id="boss-title">Manager</span>
+                    </div>
+                </div>
+
+                <div id="welcome-card" class="boss-bubble" hidden>
+                    <p id="welcome-text"></p>
+                </div>
+
+                <div class="task-card" id="task-card">
+                    <p class="task-label" id="task-label">Task 1 of 4</p>
+                    <h2 id="task-title" class="task-title"></h2>
+                    <p id="task-brief" class="task-brief"></p>
+                </div>
+
+                <div id="answer-block">
+                    <label class="field-label" for="answer">Your work</label>
+                    <textarea
+                        id="answer"
+                        class="box answer-box"
+                        rows="6"
+                        maxlength="700"
+                        placeholder="Type your answer here. Short and sharp is fine."
+                    ></textarea>
+                    <div class="field-foot"><span id="answer-count">0 / 700</span></div>
+                    <div class="actions">
+                        <button id="submit-work" class="primary" type="button">Hand it to the boss</button>
+                    </div>
+                    <p id="work-status" class="status" role="status" aria-live="polite"></p>
+                </div>
+
+                <div id="review-card" class="review" hidden>
+                    <div class="review-head">
+                        <div>
+                            <p class="review-label">Boss review</p>
+                            <p class="review-mood" id="review-mood"></p>
+                        </div>
+                        <span class="stamp" id="review-stamp">approved</span>
+                    </div>
+                    <div class="review-score-row">
+                        <span class="review-score" id="review-score">0</span>
+                        <span class="review-score-max">/ 10</span>
+                        <span class="review-pay" id="review-pay"></span>
+                    </div>
+                    <p class="review-feedback" id="review-feedback"></p>
+                    <p id="review-note" class="review-note" hidden></p>
+                    <div class="actions">
+                        <button id="next-task" class="primary" type="button">Next task</button>
+                    </div>
+                    <p id="review-status" class="status" role="status" aria-live="polite"></p>
+                </div>
+            </section>
+
+            <section class="stage" id="closing-stage" aria-label="Performance review" hidden>
+                <div class="closing-card">
+                    <p class="review-label">End-of-shift performance review</p>
+                    <p class="closing-company" id="closing-company"></p>
+                    <h2 class="closing-title" id="closing-title"></h2>
+                    <p class="closing-rank">Official role: <strong id="closing-rank"></strong></p>
+                    <p class="closing-summary" id="closing-summary"></p>
+                    <p class="closing-advice" id="closing-advice"></p>
+                    <div class="closing-stats">
+                        <div class="stat">
+                            <span class="stat-label">Tasks done</span>
+                            <strong id="closing-count">4</strong>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Average score</span>
+                            <strong id="closing-avg">0</strong>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Total scrip</span>
+                            <strong id="closing-pay">0</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <details class="log" id="log-card" open>
+                    <summary>Shift log</summary>
+                    <ol id="log-list" class="log-list"></ol>
+                </details>
+
+                <div class="actions">
+                    <button id="copy-review" class="ghost" type="button">Copy review</button>
+                    <button id="new-shift" class="primary" type="button">Work another shift</button>
+                </div>
+                <p id="copy-note" class="copy-note" role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="how" aria-label="How Robot Resources works">
+                <h2>How the game works</h2>
+                <div class="how-grid">
+                    <div class="how-item">
+                        <span class="how-num">1</span>
+                        <h3>The boss opens a company</h3>
+                        <p>
+                            One AI call invents the company, your boss's name and title, a welcome
+                            line and four tasks for the shift.
+                        </p>
+                    </div>
+                    <div class="how-item">
+                        <span class="how-num">2</span>
+                        <h3>You do the work</h3>
+                        <p>Read the brief, type your answer, hand it in. Each task is one short reply.</p>
+                    </div>
+                    <div class="how-item">
+                        <span class="how-num">3</span>
+                        <h3>The boss grades it</h3>
+                        <p>
+                            A second call sends your work back to the boss for a score out of 10, a
+                            stamp, a short note and pretend scrip.
+                        </p>
+                    </div>
+                    <div class="how-item">
+                        <span class="how-num">4</span>
+                        <h3>Performance review</h3>
+                        <p>
+                            After four tasks the boss sums up your shift, gives you a funny job title,
+                            and tells you what to try next time.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="foot">
+                <p>
+                    Built for
+                    <a href="https://github.com/pollinations/pollinations/issues/23938" target="_blank" rel="noopener"
+                        >Pollinations quest #23938</a
+                    >. Runs in your browser on Pollinations text models. Nothing you type is stored.
+                    Scrip is pretend money and has no value.
+                </p>
+                <p>
+                    <a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noopener">Made with pollinations.ai</a>
+                </p>
+            </footer>
+        </main>
+
+        <script
+            defer
+            src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.20/dist/connect.js"
+        ></script>
+        <script src="app.js" defer></script>
+    </body>
+</html>
